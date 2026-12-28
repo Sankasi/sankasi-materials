@@ -554,15 +554,34 @@ pub(crate) fn run_fired(app: &mut MaterialCraftApp, ctx: &egui::Context, fired: 
     }
 }
 
+/// `file.save_as` and `file.saveAs` are the same command: each dot-separated
+/// segment is written camelCase, so a snake_case spelling is accepted too.
+fn normalize_id(id: &str) -> String {
+    id.split('.').map(|seg| {
+        let mut out = String::with_capacity(seg.len());
+        let mut cap = false;
+        for ch in seg.chars() {
+            if ch == '_' {
+                cap = true;
+                continue;
+            }
+            if cap {
+                out.extend(ch.to_uppercase());
+                cap = false;
+            } else {
+                out.push(ch);
+            }
+        }
+        out
+    }).collect::<Vec<_>>().join(".")
+}
+
 /// Runs one command by reference, unless a dialog or prompt blocks it: a node key adds its entry at the pointer, a
 /// view command goes to its view, and every other id to the app's UI actions or the engine command of that id.
 pub(crate) fn run(app: &mut MaterialCraftApp, ctx: &egui::Context, command: &CommandRef) {
-    // The framework's own Select All (its edit library's Cmd+A, fired where a focused canvas lists no edits) is the
-    // app's edit.selectAll; its other edit ids are the app's already.
-    let id = match command.id.as_str() {
-        "edit.select_all" => "edit.selectAll",
-        id => id,
-    };
+    // The journey and the top bar may spell an id snake_case (file.save_as)
+    // or camelCase (file.saveAs): both mean the same command.
+    let id = normalize_id(&command.id);
     if !Modality::capture(app, ctx).allows(id) {
         return;
     }

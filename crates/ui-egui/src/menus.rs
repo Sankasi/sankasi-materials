@@ -389,7 +389,9 @@ pub(crate) fn dispatch(app: &mut MaterialCraftApp, ctx: &egui::Context, id: &str
                 return;
             }
 
-            app.run(id, params.clone());
+            if app.run(id, params.clone()).is_none() {
+                log::error!("unknown command: {id}");
+            }
         }
     }
 }
