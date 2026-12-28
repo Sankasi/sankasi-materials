@@ -80,6 +80,11 @@ pub(crate) fn wait_for_save(app: &mut MaterialCraftApp) {
 /// Run `action`, asking first about each modified package it would close. An action already held keeps the prompt
 pub fn guard(app: &mut MaterialCraftApp, action: Guarded) {
     if app.unsaved.is_some() {
+        // A second quit while the prompt is open confirms it: Don't Save.
+        if matches!(action, Guarded::Quit) {
+            app.unsaved = None;
+            app.quit_confirmed = true;
+        }
         return;
     }
     // Typed attribute text belongs to the document before the guard asks whether it is modified.

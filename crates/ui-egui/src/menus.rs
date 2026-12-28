@@ -134,9 +134,9 @@ pub const CATALOG: &[Row] = &[
     it("File", "Open...", "file.open", Some("Ctrl+O")),
     sep("File"),
     it("File", "Save", "file.save", Some("Ctrl+S")),
-    it("File", "Save as...", "file.saveAs", None),
+    it("File", "Save as...", "file.saveAs", Some("Ctrl+Shift+S")),
     #[cfg(not(target_arch = "wasm32"))]
-    it("File", "Save all", "file.saveAll", Some("Ctrl+Shift+S")),
+    it("File", "Save all", "file.saveAll", None),
     it("File", "Close all", "ui.closeAll", None),
     sep("File"),
     it("File", "Import bitmap...", "file.importBitmap", None),

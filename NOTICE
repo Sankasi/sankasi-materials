@@ -186,4 +186,4 @@ fontconfig, libX11, libXcursor, libXi, libxkbcommon, mesa-dri, mesa-libs and way
 are catalogued as MIT. libglvnd is catalogued as Apache-2.0 AND MIT, and
 vulkan-loader as Apache-2.0.
 
-Sankasi Materials is based on MaterialCraft by the ArtCraft Team (https://github.com/storytold/materialcraft.git, commit 9b95218a4efb), modified by Sankasi.
+Sankasi Materials is based on MaterialCraft by the ArtCraft Team (https://github.com/storytold/materialcraft.git, commit 4698d191bad3), modified by Sankasi.
