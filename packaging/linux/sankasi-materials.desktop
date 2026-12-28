@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Materials
+GenericName=Procedural Material Designer
+Comment=Design procedural PBR materials with node graphs
+Exec=sankasi-materials %F
+TryExec=sankasi-materials
+Icon=sankasi-materials
+Terminal=false
+StartupNotify=true
+StartupWMClass=sankasi-materials
+Categories=Graphics;3DGraphics;
+Keywords=material;procedural;node;graph;pbr;texture;noise;3d;
+MimeType=application/x-materialcraft;
