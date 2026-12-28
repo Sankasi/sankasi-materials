@@ -581,7 +581,8 @@ fn normalize_id(id: &str) -> String {
 pub(crate) fn run(app: &mut MaterialCraftApp, ctx: &egui::Context, command: &CommandRef) {
     // The journey and the top bar may spell an id snake_case (file.save_as)
     // or camelCase (file.saveAs): both mean the same command.
-    let id = normalize_id(&command.id);
+    let normalized = normalize_id(&command.id);
+    let id: &str = &normalized;
     if !Modality::capture(app, ctx).allows(id) {
         return;
     }
