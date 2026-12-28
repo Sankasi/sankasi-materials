@@ -274,7 +274,9 @@ pub fn place(saved: Option<&Placement>, monitors: &[Monitor], home: Option<usize
 
 fn first_launch(home: &Monitor, d: &Defaults) -> Placement {
     let usable = home.usable(d.screen_room);
-    let too_small = (0..2).any(|i| d.size[i] > usable[i]);
+    // A default size under 60% of the usable area leaves a small window on a
+    // large screen: open maximized instead, the user can un-maximize.
+    let too_small = (0..2).any(|i| d.size[i] > usable[i] || d.size[i] < 0.6 * usable[i]);
     let size = fit(d.size, usable, d.min);
     Placement { maximized: too_small, ..make(size, None, home.safe_scale(), 1.0, Some(home.key.clone())) }
 }
