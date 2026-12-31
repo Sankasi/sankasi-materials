@@ -458,16 +458,27 @@ mod tests {
             let desktop = window_icon(false, Some(bundled), nightly).unwrap();
 
             assert!(bundle.is_empty(), "eframe must leave the bundle icon in place");
-            let opaque_span = |icon: &egui::IconData| {
+            // The artwork itself is not symmetric on the middle row (three balls of
+            // different sizes), so centring is checked on the macOS inset: the dock
+            // icon's opaque bounds must be the desktop icon's bounds scaled into the
+            // inset canvas, within resize rounding.
+            let bounds = |icon: &egui::IconData| -> (usize, usize) {
                 let middle = icon.rgba.chunks_exact(icon.width as usize * 4).nth(icon.height as usize / 2).unwrap();
                 let mut pixels = middle.as_chunks::<4>().0.iter();
                 let left = pixels.position(|pixel| pixel[3] > 0).unwrap();
                 let right = pixels.rev().position(|pixel| pixel[3] > 0).unwrap();
-                assert_eq!(left, right, "the icon stays centred");
-                icon.width as usize - left - right
+                (left, right)
             };
-            assert!(opaque_span(&dock) < dock.width as usize);
-            assert_eq!(opaque_span(&desktop), desktop.width as usize);
+            let (d_left, d_right) = bounds(&desktop);
+            let (k_left, k_right) = bounds(&dock);
+            let side = desktop.width as usize;
+            let inset = side * 100 / 1024;
+            let inner = side - inset * 2;
+            let near = |got: usize, want: f64| (got as f64 - want).abs() <= 2.0;
+            assert!(near(k_left, inset as f64 + d_left as f64 * inner as f64 / side as f64), "dock icon left edge {k_left} is not the inset plus the scaled desktop edge");
+            assert!(near(k_right, inset as f64 + d_right as f64 * inner as f64 / side as f64), "dock icon right edge {k_right} is not the inset plus the scaled desktop edge");
+            assert!(k_left + k_right < dock.width as usize, "the dock icon keeps a margin");
+            assert!(d_left + d_right < desktop.width as usize, "the desktop icon keeps a margin");
         }
     }
 

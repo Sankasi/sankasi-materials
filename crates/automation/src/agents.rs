@@ -56,17 +56,18 @@ pub fn settings_dir() -> Option<PathBuf> {
     std::env::var_os(DATA_DIR_ENV).filter(|v| !v.is_empty()).map(PathBuf::from).or_else(stable_settings_dir)
 }
 
-/// The folder eframe's `storage_dir("MaterialCraft")` names, found without eframe: the roaming
-/// application data folder's `MaterialCraft\data` on Windows, `Library/Application Support/MaterialCraft`
-/// on macOS and the XDG data folder's `materialcraft` elsewhere.
+/// The folder eframe's `storage_dir("Materials")` names, found without eframe: the roaming
+/// application data folder's `Materials\data` on Windows, `Library/Application Support/Materials`
+/// on macOS and the XDG data folder's `materials` elsewhere. eframe names the folder by the
+/// display name, not by [`APP_NAME`], so the two must not be mixed up.
 pub fn stable_settings_dir() -> Option<PathBuf> {
     let data = dirs::data_dir()?;
     Some(if cfg!(windows) {
-        data.join(APP_NAME).join("data")
+        data.join("Materials").join("data")
     } else if cfg!(target_os = "macos") {
-        data.join(APP_NAME)
+        data.join("Materials")
     } else {
-        data.join(APP_NAME.to_lowercase())
+        data.join("materials")
     })
 }
 
