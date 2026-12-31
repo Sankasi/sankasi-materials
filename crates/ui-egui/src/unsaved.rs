@@ -80,6 +80,10 @@ pub(crate) fn wait_for_save(app: &mut MaterialCraftApp) {
 /// Run `action`, asking first about each modified package it would close. An action already held keeps the prompt
 pub fn guard(app: &mut MaterialCraftApp, action: Guarded) {
     if app.unsaved.is_some() {
+        // A Save dialog is still open: another close asks nothing and confirms nothing.
+        if saving(app) {
+            return;
+        }
         // A second quit while the prompt is open confirms it: Don't Save.
         if matches!(action, Guarded::Quit) {
             app.unsaved = None;
