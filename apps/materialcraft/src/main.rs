@@ -463,8 +463,7 @@ fn retry_wayland_disconnect() -> bool {
     }
     let Some(exe) = std::env::current_exe().ok() else { return false };
     let argv: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
-    std::env::set_var("MATERIALCRAFT_WAYLAND_RETRIES", (attempts + 1).to_string());
-    std::process::Command::new(exe).args(argv).status().is_ok_and(|status| status.success())
+    std::process::Command::new(exe).args(argv).env("MATERIALCRAFT_WAYLAND_RETRIES", (attempts + 1).to_string()).status().is_ok_and(|status| status.success())
 }
 
 #[cfg(test)]
