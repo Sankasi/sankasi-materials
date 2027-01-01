@@ -43,13 +43,13 @@ impl<'a> ProjectArchive<'a> {
             }
 
             if root_sbs && entry.replace(name.clone()).is_some() {
-                return Err(bad("A MaterialCraft archive must contain exactly one SBS file at its root"));
+                return Err(bad("A Materials archive must contain exactly one SBS file at its root"));
             }
 
             members.insert(name, index);
         }
 
-        let entry = entry.ok_or_else(|| bad("A MaterialCraft archive must contain exactly one SBS file at its root"))?;
+        let entry = entry.ok_or_else(|| bad("A Materials archive must contain exactly one SBS file at its root"))?;
         Ok(Self { archive, entry, members })
     }
 

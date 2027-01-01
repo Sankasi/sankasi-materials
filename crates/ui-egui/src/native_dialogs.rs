@@ -173,7 +173,7 @@ pub(crate) fn save_package(app: &mut MaterialCraftApp, copy: bool) {
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn export_log(app: &mut MaterialCraftApp) {
     let text = log_for_export(&app.session);
-    let request = PickRequest::save("document").file_name("materialcraft-log.txt").filter(tr("Text"), &["txt"]);
+    let request = PickRequest::save("document").file_name("materials-log.txt").filter(tr("Text"), &["txt"]);
     ask(app, request, Then::ExportLog(text));
 }
 
