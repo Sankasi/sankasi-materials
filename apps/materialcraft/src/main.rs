@@ -438,13 +438,47 @@ fn on_sankasi() -> bool {
     if let Err(error) = run_result {
         eprintln!("materialcraft: {error}");
         start_failure::report(&error);
+        // A compositor that restarts mid-run drops the Wayland connection and winit ends the
+        // loop with Exit Failure; the window is gone, so start the app again instead of
+        // leaving the desktop empty. The counter keeps a broken socket from looping forever.
+        if cfg!(target_os = "linux") && is_wayland_disconnect(&error.to_string()) && retry_wayland_disconnect() {
+            return;
+        }
         std::process::exit(1);
     }
+}
+
+/// Whether a `run_native` error is the compositor dropping the Wayland connection, not a
+/// real startup failure: winit reports it as `Exit Failure` or a missing compositor socket.
+fn is_wayland_disconnect(message: &str) -> bool {
+    message.contains("Exit Failure") || message.contains("Could not find wayland compositor") || message.contains("Broken pipe")
+}
+
+/// Re-exec the binary with the same arguments after a Wayland disconnect, up to three times.
+/// Returns true when the new process took over, false when the retry budget is spent.
+fn retry_wayland_disconnect() -> bool {
+    let attempts: u32 = std::env::var("MATERIALCRAFT_WAYLAND_RETRIES").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+    if attempts >= 3 {
+        return false;
+    }
+    let Some(exe) = std::env::current_exe().ok() else { return false };
+    let argv: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
+    std::env::set_var("MATERIALCRAFT_WAYLAND_RETRIES", (attempts + 1).to_string());
+    std::process::Command::new(exe).args(argv).status().is_ok_and(|status| status.success())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wayland_disconnect_errors_are_retried_but_other_failures_are_not() {
+        assert!(is_wayland_disconnect("winit EventLoopError: Exit Failure: 1"));
+        assert!(is_wayland_disconnect("winit EventLoopError: os error at third_party/winit/src/platform_impl/linux/wayland/event_loop/mod.rs:90: Could not find wayland compositor"));
+        assert!(is_wayland_disconnect("Io error: Broken pipe (os error 32)"));
+        assert!(!is_wayland_disconnect("winit EventLoopError: OsError(OsError { kind: NotFound, message: \"no display\" })"));
+        assert!(!is_wayland_disconnect(""));
+    }
 
     #[test]
     fn mac_bundles_keep_their_own_icon_and_standalone_runs_leave_a_margin() {
